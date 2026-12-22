@@ -64,8 +64,10 @@ jobs:
             -   name: Build ext/mysql
                 if: matrix.DB == 'mysql'
                 run: |
-                    # GitHub's archive endpoint sometimes returns a 404; retry into a file so tar never sees a partial stream
-                    curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o php-src.tar.gz "https://github.com/php/php-src/archive/refs/tags/php-$(php -r 'echo PHP_VERSION;').tar.gz"
+                    # Distro builds append a suffix to PHP_VERSION, which matches no php-src tag, so build the version from its parts
+                    php -r 'echo PHP_VERSION, "\n";'
+                    version=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION;')
+                    curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o php-src.tar.gz "https://github.com/php/php-src/archive/refs/tags/php-${version}.tar.gz"
                     tar xzf php-src.tar.gz
                     cd php-src-php-*/ext/mysql
                     phpize
